@@ -1,0 +1,40 @@
+name: Data Processing Workflow
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/raw_experiment_1.csv'
+
+jobs:
+  process_data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
+        run: |
+          pip install pandas
+
+      - name: Process raw data
+        run: |
+          python -c "
+import pandas as pd
+df = pd.read_csv('data/raw_experiment_1.csv')
+df['processed_value'] = df['value'] * 2 + 10
+df.to_csv('data/processed_experiment_1.csv', index=False)
+"
+      - name: Commit processed data
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add data/processed_experiment_1.csv
+          git commit -m "Add processed data for experiment 1" || echo "No changes to commit"
+          git push
